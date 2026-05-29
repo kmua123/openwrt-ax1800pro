@@ -1,0 +1,30 @@
+#!/bin/sh
+# 首次启动初始化脚本
+# 此脚本只在第一次启动时执行一次
+
+# 设置时区
+uci set system.@system[0].timezone='CST-8'
+uci set system.@system[0].zonename='Asia/Shanghai'
+uci set system.@system[0].hostname='AX1800Pro'
+
+# 设置 NTP 服务器（国内优先）
+uci set system.ntp.server='ntp.aliyun.com ntp1.aliyun.com ntp.tencent.com time.cloudflare.com'
+
+uci commit system
+
+# 启用 Docker 开机自启
+/etc/init.d/dockerd enable 2>/dev/null || true
+
+# 启用 ZeroTier 开机自启
+/etc/init.d/zerotier enable 2>/dev/null || true
+
+# 启用 SmartDNS 开机自启
+/etc/init.d/smartdns enable 2>/dev/null || true
+
+# 启用 AList 开机自启
+/etc/init.d/alist enable 2>/dev/null || true
+
+echo "初始化完成"
+
+# 脚本只执行一次，执行后删除自己
+rm -f /etc/uci-defaults/99-init
